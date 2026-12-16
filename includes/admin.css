@@ -1,0 +1,39 @@
+.kiscore-settings {
+	max-width: 960px;
+}
+
+.kiscore-settings .kiscore-intro {
+	max-width: 72ch;
+}
+
+.kiscore-panels {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+	gap: 16px;
+	margin-top: 20px;
+}
+
+.kiscore-panels .card {
+	min-width: 0;
+	max-width: none;
+	margin: 0;
+	padding: 20px;
+	overflow-wrap: anywhere;
+}
+
+.kiscore-panels .card h2 {
+	margin-top: 0;
+}
+
+.kiscore-panels .card p:last-child {
+	margin-bottom: 0;
+	padding-bottom: 0;
+}
+
+.kiscore-panels input[type="password"] {
+	margin-top: 6px;
+}
+
+.kiscore-panels .kiscore-visit {
+	grid-column: 1 / -1;
+}

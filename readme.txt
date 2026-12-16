@@ -8,40 +8,49 @@ Stable tag: 1.1.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Shows in KIscore which AI crawlers visit your site and which visitors come from ChatGPT, Perplexity and other AI assistants.
+Track AI crawlers and visits from AI assistants in KIscore. Runs on your WordPress server without adding scripts or cookies.
 
 == Description ==
 
-KIscore measures how visible a brand is in AI answers. This plugin adds the traffic side: it reports page views from your WordPress server to KIscore, which keeps
+See which pages AI crawlers read and which AI assistants bring visitors to your website. Connect your KIscore account to WordPress and open Analytics in the KIscore dashboard.
 
-* hits of AI crawlers such as GPTBot, ClaudeBot and PerplexityBot, and
-* visits referred by AI assistants such as ChatGPT or Perplexity, recognised by referrer or `utm_source`.
+* **AI crawlers** shows requests from GPTBot, ClaudeBot, PerplexityBot and other AI crawlers.
+* **AI referrals** shows visits from services such as ChatGPT and Perplexity. KIscore recognises these visits by the referrer or the utm_source parameter.
 
-Everything else is discarded. You see the results in the KIscore dashboard under Traffic Overview.
-
-* No script and no cookie on your pages
-* Reports are sent after the page is delivered (PHP-FPM, LiteSpeed) or with a one-second limit, and never break a page
-* Query parameters other than `utm_*` never leave your server
-* Requires a KIscore account
+The plugin reports eligible page views from your server. KIscore discards unrelated traffic. On PHP-FPM and LiteSpeed, the plugin can deliver the page first and send the report afterwards. On other hosts, it sends the report without waiting for an API response.
 
 == Installation ==
 
-1. Install and activate the plugin.
-2. In the KIscore dashboard, open Settings → Traffic tracking → WordPress and copy the connection key.
-3. In WordPress, open Settings → KIscore, paste the key and save.
-4. Click "Check connection".
+1. In KIscore, select your project and open [Settings → Traffic tracking](https://toolkit.kiscore.ai/dashboard/integration). Choose WordPress and download `kiscore.zip`.
+2. In WordPress, open Plugins → Add Plugin → Upload Plugin. Upload the ZIP, install it and activate KIscore.
+3. Copy the connection key from KIscore. Paste it under Settings → KIscore in WordPress and save.
+4. Click "Check connection". This checks the key without sending visitor data or counting a visit.
 
-To keep the key out of the database, define it in `wp-config.php` instead:
+= Can I keep the connection key outside the database? =
 
-`define( 'KISCORE_CONNECTION_KEY', '…' );`
+Set `KISCORE_CONNECTION_KEY` as a private environment variable or define it in `wp-config.php`. Replace the example value with the complete key.
 
-An environment variable with the same name works as well. Site ID and tracking secret from plugin version 1.0 (`KISCORE_SITE_ID`, `KISCORE_TRACKING_SECRET`) keep working.
+`define( 'KISCORE_CONNECTION_KEY', 'your-site-id.your-tracking-secret' );`
+
+Older installations can keep using `KISCORE_SITE_ID` and `KISCORE_TRACKING_SECRET`.
 
 == Frequently Asked Questions ==
 
-= My site runs behind a proxy, load balancer or CDN =
+= How can I verify that visits are recorded? =
 
-Then WordPress sees the proxy's address instead of the visitor's, and visits of different people can be counted as one. Behind Cloudflare the plugin reads the visitor IP from `CF-Connecting-IP` by itself. For other proxies, name the header that carries the visitor IP in `wp-config.php`, for example `define( 'KISCORE_CLIENT_IP_HEADER', 'X-Real-IP' );`. The settings page warns you when WordPress only sees a private address. Only a single, valid IP address is accepted, so lists such as `X-Forwarded-For` cannot be used.
+On a test site, append `?utm_source=chatgpt.com&utm_campaign=kiscore-integration-test` to a page URL and open it in a browser. If the URL already contains a question mark, start with `&`.
+
+This counts as a real ChatGPT visit under [Analytics → AI referrals](https://toolkit.kiscore.ai/dashboard/ai-referrals). Each visitor counts once per day and source. Crawler requests appear under [Analytics → AI crawlers](https://toolkit.kiscore.ai/dashboard/crawlers).
+
+= What does the last delivery status mean? =
+
+It shows the most recently saved result of an automatic report. A successful request can be an ordinary page view that adds no entry to Analytics. On hosts that send without waiting for the API, the status may be unavailable or out of date. Click "Check connection" to check the saved key.
+
+= What if my site runs behind a proxy or CDN? =
+
+If WordPress sees the proxy IP for everyone, different visitors can count as one. The plugin reads `CF-Connecting-IP` automatically. Behind Cloudflare, ensure that visitors cannot reach the origin directly.
+
+For other proxies, name a header that your proxy overwrites with one visitor IP on every request. For example, add `define( 'KISCORE_CLIENT_IP_HEADER', 'X-Real-IP' );` to `wp-config.php` if the proxy sets that header. The plugin rejects lists of addresses.
 
 = Does it work with page caching? =
 
@@ -63,19 +72,15 @@ Visits referred by an AI assistant without `utm_source`, recognised only by thei
 
 Frontend GET requests for HTML pages. Not reported: the admin area, REST API, AJAX, cron, feeds, robots.txt, previews, redirects, browser prefetches and requests without a valid visitor IP.
 
-= How do I test it? =
-
-Open any page of your site with `?utm_source=chatgpt.com&utm_campaign=kiscore-integration-test`. The visit then appears in KIscore under KI-Verweise.
-
 == External services ==
 
 This plugin sends data to the KIscore tracking API at `https://api.kiscore.ai/track/<site-id>`, operated by KIscore (https://kiscore.ai). It is needed to show AI crawler visits and AI referrals in your KIscore account.
 
-For every reported page view it sends: the path with its `utm_*` parameters, the visitor's user agent, the referrer and the visitor IP, together with the site ID and tracking secret from your connection key. For human visitors KIscore stores only a daily hash of the IP, never the address; hits of AI crawlers are stored with their IP. Nothing is sent before you enter a connection key.
+For each eligible page view, the plugin sends the path with its `utm_*` parameters, the visitor's user agent, the referrer and the visitor IP, together with the site ID and tracking secret from your connection key. KIscore counts human visitors using a daily hash and does not store their IP addresses. Crawler records include the IP. Nothing is sent before you enter a connection key.
 
 The "Check connection" button sends one request without visitor data.
 
-This applies to every visitor of your site, not only to AI traffic: KIscore decides on its side what is an AI crawler or an AI referral and discards the rest. Mention the transfer in the privacy policy of your site.
+The transfer applies to all eligible page views because KIscore classifies the requests on its servers. Describe this transfer in your privacy policy.
 
 The service is provided under the KIscore [terms of service](https://kiscore.ai/terms) and [privacy policy](https://kiscore.ai/privacy).
 

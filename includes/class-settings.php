@@ -125,7 +125,7 @@ final class Settings {
 		$parsed = self::parse_connection_key( $key );
 		if ( null === $parsed ) {
 			if ( function_exists( 'add_settings_error' ) ) {
-				add_settings_error( self::OPTION, 'kiscore_connection_key', __( 'This is not a connection key. Copy it again from the KIscore dashboard; it has the form site-id.secret.', 'kiscore' ) );
+				add_settings_error( self::OPTION, 'kiscore_connection_key', __( 'Invalid connection key. Copy the full key from KIscore under Settings → Traffic tracking → WordPress.', 'kiscore' ) );
 			}
 			return $stored;
 		}

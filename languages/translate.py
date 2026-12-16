@@ -11,55 +11,65 @@ HERE = Path(__file__).parent
 DE = {
     "KIscore": "KIscore",
     "https://kiscore.ai": "https://kiscore.ai",
-    "Shows in KIscore which AI crawlers visit your site and which visitors come from ChatGPT, Perplexity and other AI assistants. Server-side, without script or cookie.": (
-        "Zeigt in KIscore, welche KI-Crawler Ihre Website besuchen und welche Besucher über ChatGPT, Perplexity und andere KI-Assistenten kommen. Serverseitig, ohne Script und Cookie.",
-        "Zeigt in KIscore, welche KI-Crawler deine Website besuchen und welche Besucher über ChatGPT, Perplexity und andere KI-Assistenten kommen. Serverseitig, ohne Script und Cookie."),
+    "Track AI crawlers and visits from AI assistants in KIscore. Runs on your WordPress server without adding scripts or cookies.": "Erfasst KI-Crawler und Besuche aus KI-Antworten in KIscore. Das Tracking läuft auf dem WordPress-Server ohne zusätzliche Skripte oder Cookies.",
     "Settings": "Einstellungen",
-    "KIscore is active but not connected yet.": "KIscore ist aktiv, aber noch nicht verbunden.",
+    "KIscore is active but not connected yet.": "KIscore ist aktiv. Zum Verbinden fehlt noch der Schlüssel.",
     "Enter the connection key": "Verbindungsschlüssel eintragen",
-    "You are not allowed to do this.": ("Sie dürfen diese Aktion nicht ausführen.", "Du darfst diese Aktion nicht ausführen."),
-    "KIscore shows which AI crawlers visit your site and which visitors come from ChatGPT, Perplexity and other AI assistants. The plugin reports page views from your server. It adds no script and no cookie to your pages.": (
-        "KIscore zeigt, welche KI-Crawler Ihre Website besuchen und welche Besucher über ChatGPT, Perplexity und andere KI-Assistenten kommen. Das Plugin meldet Seitenaufrufe von Ihrem Server aus. Es fügt Ihren Seiten weder Script noch Cookie hinzu.",
-        "KIscore zeigt, welche KI-Crawler deine Website besuchen und welche Besucher über ChatGPT, Perplexity und andere KI-Assistenten kommen. Das Plugin meldet Seitenaufrufe von deinem Server aus. Es fügt deinen Seiten weder Script noch Cookie hinzu."),
-    "Connection key": "Verbindungsschlüssel",
-    "Copy it from %s in the KIscore dashboard. It stays on your server and is not displayed here again.": (
-        "Kopieren Sie ihn im KIscore-Dashboard unter %s. Er bleibt auf Ihrem Server und wird hier nicht wieder angezeigt.",
-        "Kopiere ihn im KIscore-Dashboard unter %s. Er bleibt auf deinem Server und wird hier nicht wieder angezeigt."),
-    "Settings → Traffic tracking → WordPress": "Einstellungen → Traffic-Tracking → WordPress",
-    "Connected to site ID %s.": "Verbunden mit Site-ID %s.",
-    "This is not a connection key. Copy it again from the KIscore dashboard; it has the form site-id.secret.": (
-        "Das ist kein Verbindungsschlüssel. Kopieren Sie ihn erneut aus dem KIscore-Dashboard, er hat die Form site-id.secret.",
-        "Das ist kein Verbindungsschlüssel. Kopiere ihn erneut aus dem KIscore-Dashboard, er hat die Form site-id.secret."),
-    "Status": "Status",
-    "Last report": "Letzte Meldung",
-    "Connection": "Verbindung",
+    "You are not allowed to do this.": (
+        "Sie dürfen diese Aktion nicht ausführen.",
+        "Du darfst diese Aktion nicht ausführen."),
+    "See which AI crawlers read your pages and which AI assistants send you visitors. Tracking runs on your server without adding scripts or cookies.": (
+        "Sehen Sie, welche KI-Crawler Ihre Seiten abrufen und welche KI-Assistenten Ihnen Besucher bringen. Das Tracking läuft auf Ihrem Server ohne zusätzliche Skripte oder Cookies.",
+        "Sieh, welche KI-Crawler deine Seiten abrufen und welche KI-Assistenten dir Besucher bringen. Das Tracking läuft auf deinem Server ohne zusätzliche Skripte oder Cookies."),
+    "1. Connect WordPress": "1. WordPress verbinden",
+    "2. Check the connection": "2. Verbindung prüfen",
+    "Check the saved key without sending visitor data or adding a visit to Analytics.": "Der Verbindungstest mit dem gespeicherten Schlüssel übermittelt keine Besucherdaten und erzeugt keinen Eintrag in Analytics.",
     "Check connection": "Verbindung prüfen",
-    "Checks the connection key without sending visitor data.": "Prüft den Verbindungsschlüssel, ohne Besucherdaten zu senden.",
-    "Test visit": "Testbesuch",
-    "Open any page of your site with %s. The visit then appears in KIscore under KI-Verweise.": (
-        "Rufen Sie eine beliebige Seite Ihrer Website mit %s auf. Der Besuch erscheint danach in KIscore unter „KI-Verweise“.",
-        "Ruf eine beliebige Seite deiner Website mit %s auf. Der Besuch erscheint danach in KIscore unter „KI-Verweise“."),
-    "A page cache is active. Pages served from the cache do not reach WordPress and are not reported, so AI crawlers that only get cached pages can be missing in KIscore.":
-        "Ein Seiten-Cache ist aktiv. Seiten aus dem Cache erreichen WordPress nicht und werden nicht gemeldet. KI-Crawler, die nur gecachte Seiten abrufen, können deshalb in KIscore fehlen.",
-    "Set in wp-config.php.": "In wp-config.php festgelegt.",
-    "Set as environment variable.": "Als Umgebungsvariable festgelegt.",
-    "No page view reported yet.": "Noch kein Seitenaufruf gemeldet.",
-    "%1$s ago: %2$s": "vor %1$s: %2$s",
-    "KIscore accepts data from this site.": "KIscore nimmt Daten dieser Website an.",
+    "Last delivery status": "Letzter Versandstatus",
+    "3. Verify a visit in Analytics": "3. Testbesuch in Analytics prüfen",
+    "Append these parameters to a page URL and open it in a browser. If the URL already has a question mark, start with & instead.": (
+        "Hängen Sie diese Parameter an eine Seitenadresse an und öffnen Sie die Seite im Browser. Enthält die Adresse schon ein Fragezeichen, beginnen Sie mit &.",
+        "Hänge diese Parameter an eine Seitenadresse an und öffne die Seite im Browser. Enthält die Adresse schon ein Fragezeichen, beginne mit &."),
+    "The test counts as a ChatGPT visit under %s. Each visitor counts once per source per day.": "Der Test zählt unter %s als ChatGPT-Besuch. Pro Tag und Quelle zählt derselbe Besucher nur einmal.",
+    "Analytics → AI referrals": "Analytics → KI-Verweise",
+    "A page cache is active. Cached pages can bypass WordPress. Check cache exclusions for AI crawlers and requests with utm_source.": (
+        "Ein Seiten-Cache ist aktiv. Wenn er Seiten direkt ausliefert, erreichen die Aufrufe WordPress nicht. Prüfen Sie die Cache-Ausnahmen für KI-Crawler und Anfragen mit utm_source.",
+        "Ein Seiten-Cache ist aktiv. Wenn er Seiten direkt ausliefert, erreichen die Aufrufe WordPress nicht. Prüfe die Cache-Ausnahmen für KI-Crawler und Anfragen mit utm_source."),
+    "Connection key": "Verbindungsschlüssel",
+    "The key is managed in wp-config.php.": "Der Schlüssel ist in wp-config.php hinterlegt.",
+    "The key is managed through a server environment variable.": "Der Schlüssel ist als Umgebungsvariable auf dem Server hinterlegt.",
+    "Copy the key for this site from %s. The saved key stays hidden.": (
+        "Kopieren Sie den Schlüssel für diese Website in KIscore unter %s. Nach dem Speichern bleibt er verborgen.",
+        "Kopiere den Schlüssel für diese Website in KIscore unter %s. Nach dem Speichern bleibt er verborgen."),
+    "Settings → Traffic tracking → WordPress": "Einstellungen → Traffic-Tracking → WordPress",
+    "Configured for site ID %s.": "Eingerichtet für Site-ID %s.",
+    "No delivery status is available yet. Some servers send reports without waiting for a response.": "Es liegt noch kein Versandstatus vor. Manche Server senden Meldungen, ohne auf eine Antwort zu warten.",
+    "%1$s ago · %2$s": "Vor %1$s · %2$s",
+    "KIscore accepted the request.": "KIscore hat die Anfrage angenommen.",
     "KIscore rejected the connection key (HTTP 401). Copy it again from the KIscore dashboard.": (
-        "KIscore hat den Verbindungsschlüssel abgelehnt (HTTP 401). Kopieren Sie ihn erneut aus dem KIscore-Dashboard.",
-        "KIscore hat den Verbindungsschlüssel abgelehnt (HTTP 401). Kopiere ihn erneut aus dem KIscore-Dashboard."),
-    "KIscore did not accept the data (HTTP 422). Check that the subscription for this website is active.": (
-        "KIscore hat die Daten nicht angenommen (HTTP 422). Prüfen Sie, ob das Abo für diese Website aktiv ist.",
-        "KIscore hat die Daten nicht angenommen (HTTP 422). Prüfe, ob das Abo für diese Website aktiv ist."),
-    "KIscore is limiting requests from this server right now (HTTP 429).": "KIscore begrenzt gerade die Anfragen dieses Servers (HTTP 429).",
-    "KIscore could not be reached: %s": "KIscore ist nicht erreichbar: %s",
+        "KIscore hat den Schlüssel abgelehnt (HTTP 401). Kopieren Sie ihn erneut aus dem KIscore-Dashboard.",
+        "KIscore hat den Schlüssel abgelehnt (HTTP 401). Kopiere ihn erneut aus dem KIscore-Dashboard."),
+    "The current plan does not include AI traffic analytics (HTTP 403).": "Der aktuelle Tarif enthält keine KI-Traffic-Analyse (HTTP 403).",
+    "A field in this report exceeds the size limit (HTTP 413).": "Ein Feld der Meldung überschreitet das Größenlimit (HTTP 413).",
+    "KIscore could not process or save this request (HTTP 422). Check the project and try again.": (
+        "KIscore konnte die Anfrage nicht verarbeiten oder speichern (HTTP 422). Prüfen Sie das Projekt und versuchen Sie es erneut.",
+        "KIscore konnte die Anfrage nicht verarbeiten oder speichern (HTTP 422). Prüfe das Projekt und versuche es erneut."),
+    "This site reached the request limit (HTTP 429). Try again in a minute.": (
+        "Diese Website hat das Anfragelimit erreicht (HTTP 429). Versuchen Sie es in einer Minute erneut.",
+        "Diese Website hat das Anfragelimit erreicht (HTTP 429). Versuche es in einer Minute erneut."),
+    "KIscore encountered an internal error (HTTP 500). Try again later.": (
+        "Bei KIscore ist ein interner Fehler aufgetreten (HTTP 500). Versuchen Sie es später erneut.",
+        "Bei KIscore ist ein interner Fehler aufgetreten (HTTP 500). Versuche es später erneut."),
+    "KIscore could not be reached (%s).": "KIscore ist nicht erreichbar (%s).",
     "no answer": "keine Antwort",
     "KIscore answered with HTTP %d.": "KIscore antwortet mit HTTP %d.",
-    "WordPress receives requests from %s, a private address. Your site probably runs behind a proxy or CDN. Name the header with the visitor IP in wp-config.php, e.g. define( 'KISCORE_CLIENT_IP_HEADER', 'X-Real-IP' );": (
-        "WordPress erhält Anfragen von %s, einer privaten Adresse. Ihre Website läuft vermutlich hinter einem Proxy oder CDN. Nennen Sie den Header mit der Besucher-IP in der wp-config.php, etwa define( 'KISCORE_CLIENT_IP_HEADER', 'X-Real-IP' );",
-        "WordPress erhält Anfragen von %s, einer privaten Adresse. Deine Website läuft vermutlich hinter einem Proxy oder CDN. Nenn den Header mit der Besucher-IP in der wp-config.php, etwa define( 'KISCORE_CLIENT_IP_HEADER', 'X-Real-IP' );"),
-    "Your current request carries: %s.": ("Ihre aktuelle Anfrage enthält: %s.", "Deine aktuelle Anfrage enthält: %s."),
+    "WordPress sees a private IP (%s). If you use a proxy, set KISCORE_CLIENT_IP_HEADER in wp-config.php to a header the proxy overwrites with one visitor IP.": (
+        "WordPress sieht eine private IP-Adresse (%s). Wenn Sie einen Proxy verwenden, setzen Sie KISCORE_CLIENT_IP_HEADER in wp-config.php auf den Namen eines Headers, den der Proxy mit genau einer Besucher-IP überschreibt.",
+        "WordPress sieht eine private IP-Adresse (%s). Wenn du einen Proxy verwendest, setze KISCORE_CLIENT_IP_HEADER in wp-config.php auf den Namen eines Headers, den der Proxy mit genau einer Besucher-IP überschreibt."),
+    "Headers on this request include %s.": "Die aktuelle Anfrage enthält folgende Header (%s).",
+    "Invalid connection key. Copy the full key from KIscore under Settings → Traffic tracking → WordPress.": (
+        "Ungültiger Verbindungsschlüssel. Kopieren Sie den vollständigen Schlüssel in KIscore unter Einstellungen → Traffic-Tracking → WordPress.",
+        "Ungültiger Verbindungsschlüssel. Kopiere den vollständigen Schlüssel in KIscore unter Einstellungen → Traffic-Tracking → WordPress."),
 }
 
 def po_string(value: str) -> str:

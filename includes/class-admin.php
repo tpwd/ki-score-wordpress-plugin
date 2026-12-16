@@ -25,6 +25,7 @@ final class Admin {
 	 */
 	public static function register(): void {
 		add_action( 'admin_menu', array( __CLASS__, 'add_page' ) );
+		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_styles' ) );
 		add_action( 'admin_init', array( __CLASS__, 'register_setting' ) );
 		add_action( 'admin_notices', array( __CLASS__, 'setup_notice' ) );
 		add_action( 'admin_post_' . self::CHECK_ACTION, array( __CLASS__, 'check_connection' ) );
@@ -36,6 +37,17 @@ final class Admin {
 	 */
 	public static function add_page(): void {
 		add_options_page( 'KIscore', 'KIscore', 'manage_options', self::PAGE, array( __CLASS__, 'render' ) );
+	}
+
+	/**
+	 * Load the settings layout only on this plugin's admin page.
+	 *
+	 * @param string $hook Current admin page.
+	 */
+	public static function enqueue_styles( string $hook ): void {
+		if ( 'settings_page_' . self::PAGE === $hook ) {
+			wp_enqueue_style( 'kiscore-settings', plugins_url( 'includes/admin.css', KISCORE_FILE ), array(), KISCORE_VERSION );
+		}
 	}
 
 	/**
@@ -107,9 +119,9 @@ final class Admin {
 		$check = get_transient( self::check_transient() );
 		delete_transient( self::check_transient() );
 		?>
-		<div class="wrap">
+		<div class="wrap kiscore-settings">
 			<h1>KIscore</h1>
-			<p><?php esc_html_e( 'KIscore shows which AI crawlers visit your site and which visitors come from ChatGPT, Perplexity and other AI assistants. The plugin reports page views from your server. It adds no script and no cookie to your pages.', 'kiscore' ); ?></p>
+			<p class="kiscore-intro"><?php esc_html_e( 'See which AI crawlers read your pages and which AI assistants send you visitors. Tracking runs on your server without adding scripts or cookies.', 'kiscore' ); ?></p>
 
 			<?php
 			if ( is_array( $check ) ) {
@@ -118,49 +130,47 @@ final class Admin {
 			self::render_proxy_hint();
 			?>
 
-			<form method="post" action="options.php">
-				<?php settings_fields( self::PAGE ); ?>
-				<table class="form-table" role="presentation">
-					<?php self::render_connection_key_field(); ?>
-				</table>
-				<?php submit_button(); ?>
-			</form>
+			<div class="kiscore-panels">
+				<section class="card">
+					<h2><?php esc_html_e( '1. Connect WordPress', 'kiscore' ); ?></h2>
+					<form method="post" action="options.php">
+						<?php
+						settings_fields( self::PAGE );
+						self::render_connection_key_field();
+						?>
+					</form>
+				</section>
 
-			<h2><?php esc_html_e( 'Status', 'kiscore' ); ?></h2>
-			<table class="form-table" role="presentation">
-				<tr>
-					<th scope="row"><?php esc_html_e( 'Last report', 'kiscore' ); ?></th>
-					<td><?php self::render_last_delivery(); ?></td>
-				</tr>
-				<tr>
-					<th scope="row"><?php esc_html_e( 'Connection', 'kiscore' ); ?></th>
-					<td>
-						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-							<input type="hidden" name="action" value="<?php echo esc_attr( self::CHECK_ACTION ); ?>">
-							<?php wp_nonce_field( self::CHECK_ACTION ); ?>
-							<?php submit_button( __( 'Check connection', 'kiscore' ), 'secondary', 'submit', false, Settings::is_configured() ? array() : array( 'disabled' => 'disabled' ) ); ?>
-						</form>
-						<p class="description"><?php esc_html_e( 'Checks the connection key without sending visitor data.', 'kiscore' ); ?></p>
-					</td>
-				</tr>
-				<tr>
-					<th scope="row"><?php esc_html_e( 'Test visit', 'kiscore' ); ?></th>
-					<td>
-						<p>
-							<?php
-							printf(
-								/* translators: %s: query string to append to a page URL */
-								esc_html__( 'Open any page of your site with %s. The visit then appears in KIscore under KI-Verweise.', 'kiscore' ),
-								'<code>?utm_source=chatgpt.com&amp;utm_campaign=kiscore-integration-test</code>'
-							);
-							?>
-						</p>
-						<?php if ( defined( 'WP_CACHE' ) && WP_CACHE ) : ?>
-							<p class="description"><?php esc_html_e( 'A page cache is active. Pages served from the cache do not reach WordPress and are not reported, so AI crawlers that only get cached pages can be missing in KIscore.', 'kiscore' ); ?></p>
-						<?php endif; ?>
-					</td>
-				</tr>
-			</table>
+				<section class="card">
+					<h2><?php esc_html_e( '2. Check the connection', 'kiscore' ); ?></h2>
+					<p><?php esc_html_e( 'Check the saved key without sending visitor data or adding a visit to Analytics.', 'kiscore' ); ?></p>
+					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+						<input type="hidden" name="action" value="<?php echo esc_attr( self::CHECK_ACTION ); ?>">
+						<?php wp_nonce_field( self::CHECK_ACTION ); ?>
+						<?php submit_button( __( 'Check connection', 'kiscore' ), 'secondary', 'submit', false, Settings::is_configured() ? array() : array( 'disabled' => 'disabled' ) ); ?>
+					</form>
+					<h3><?php esc_html_e( 'Last delivery status', 'kiscore' ); ?></h3>
+					<p class="description"><?php self::render_last_delivery(); ?></p>
+				</section>
+
+				<section class="card kiscore-visit">
+					<h2><?php esc_html_e( '3. Verify a visit in Analytics', 'kiscore' ); ?></h2>
+					<p><?php esc_html_e( 'Append these parameters to a page URL and open it in a browser. If the URL already has a question mark, start with & instead.', 'kiscore' ); ?></p>
+					<p><code dir="ltr">?utm_source=chatgpt.com&amp;utm_campaign=kiscore-integration-test</code></p>
+					<p>
+						<?php
+						printf(
+							/* translators: %s: link to the AI referrals page in KIscore */
+							esc_html__( 'The test counts as a ChatGPT visit under %s. Each visitor counts once per source per day.', 'kiscore' ),
+							'<a href="https://toolkit.kiscore.ai/dashboard/ai-referrals" target="_blank" rel="noopener">' . esc_html__( 'Analytics → AI referrals', 'kiscore' ) . '</a>'
+						);
+						?>
+					</p>
+					<?php if ( defined( 'WP_CACHE' ) && WP_CACHE ) : ?>
+						<p class="description"><?php esc_html_e( 'A page cache is active. Cached pages can bypass WordPress. Check cache exclusions for AI crawlers and requests with utm_source.', 'kiscore' ); ?></p>
+					<?php endif; ?>
+				</section>
+			</div>
 		</div>
 		<?php
 	}
@@ -175,54 +185,56 @@ final class Admin {
 		$locked = in_array( $source, array( 'constant', 'environment' ), true );
 		$site   = Settings::get( 'site_id' );
 		?>
-		<tr>
-			<th scope="row"><label for="kiscore-connection-key"><?php esc_html_e( 'Connection key', 'kiscore' ); ?></label></th>
-			<td>
-				<input
-					type="password"
-					id="kiscore-connection-key"
-					class="regular-text code"
-					autocomplete="off"
-					spellcheck="false"
-					<?php if ( $locked ) : ?>
-						readonly
-					<?php else : ?>
-						name="<?php echo esc_attr( Settings::OPTION . '[connection_key]' ); ?>"
-					<?php endif; ?>
-					value=""
-					placeholder="<?php echo esc_attr( Settings::is_configured() ? '••••••••' : '' ); ?>"
-				>
-				<p class="description">
-					<?php
-					if ( $locked ) {
-						echo esc_html(
-							'constant' === $source
-								? __( 'Set in wp-config.php.', 'kiscore' )
-								: __( 'Set as environment variable.', 'kiscore' )
-						);
-					} else {
-						printf(
-							/* translators: %s: link to the KIscore dashboard */
-							esc_html__( 'Copy it from %s in the KIscore dashboard. It stays on your server and is not displayed here again.', 'kiscore' ),
-							'<a href="' . esc_url( self::DASHBOARD_URL ) . '" target="_blank" rel="noopener">' . esc_html__( 'Settings → Traffic tracking → WordPress', 'kiscore' ) . '</a>'
-						);
-					}
-					?>
-				</p>
-				<?php if ( '' !== $site ) : ?>
-					<p class="description">
-						<?php
-						printf(
-							/* translators: %s: site ID */
-							esc_html__( 'Connected to site ID %s.', 'kiscore' ),
-							'<code>' . esc_html( $site ) . '</code>'
-						);
-						?>
-					</p>
+		<p>
+			<label for="kiscore-connection-key"><strong><?php esc_html_e( 'Connection key', 'kiscore' ); ?></strong></label>
+			<input
+				type="password"
+				id="kiscore-connection-key"
+				class="large-text code"
+				aria-describedby="kiscore-key-hint"
+				autocomplete="off"
+				spellcheck="false"
+				<?php if ( $locked ) : ?>
+					readonly
+				<?php else : ?>
+					name="<?php echo esc_attr( Settings::OPTION . '[connection_key]' ); ?>"
 				<?php endif; ?>
-			</td>
-		</tr>
+				value=""
+				placeholder="<?php echo esc_attr( Settings::is_configured() ? '••••••••' : '' ); ?>"
+			>
+		</p>
+		<p class="description" id="kiscore-key-hint">
+			<?php
+			if ( $locked ) {
+				echo esc_html(
+					'constant' === $source
+						? __( 'The key is managed in wp-config.php.', 'kiscore' )
+						: __( 'The key is managed through a server environment variable.', 'kiscore' )
+				);
+			} else {
+				printf(
+					/* translators: %s: link to the KIscore dashboard */
+					esc_html__( 'Copy the key for this site from %s. The saved key stays hidden.', 'kiscore' ),
+					'<a href="' . esc_url( self::DASHBOARD_URL ) . '" target="_blank" rel="noopener">' . esc_html__( 'Settings → Traffic tracking → WordPress', 'kiscore' ) . '</a>'
+				);
+			}
+			?>
+		</p>
+		<?php if ( '' !== $site ) : ?>
+			<p class="description">
+				<?php
+				printf(
+					/* translators: %s: site ID */
+					esc_html__( 'Configured for site ID %s.', 'kiscore' ),
+					'<code>' . esc_html( $site ) . '</code>'
+				);
+				?>
+			</p>
+		<?php endif; ?>
 		<?php
+		if ( ! $locked ) {
+			submit_button();
+		}
 	}
 
 	/**
@@ -244,13 +256,13 @@ final class Admin {
 	private static function render_last_delivery(): void {
 		$last = get_option( Tracker::LAST_DELIVERY_OPTION );
 		if ( ! is_array( $last ) ) {
-			esc_html_e( 'No page view reported yet.', 'kiscore' );
+			esc_html_e( 'No delivery status is available yet. Some servers send reports without waiting for a response.', 'kiscore' );
 			return;
 		}
 
 		printf(
 			/* translators: 1: time span such as "5 mins", 2: result of the report */
-			esc_html__( '%1$s ago: %2$s', 'kiscore' ),
+			esc_html__( '%1$s ago · %2$s', 'kiscore' ),
 			esc_html( human_time_diff( (int) $last['time'] ) ),
 			esc_html( self::describe( (int) $last['status'], '' ) )
 		);
@@ -264,19 +276,25 @@ final class Admin {
 	 */
 	private static function describe( int $status, string $error ): string {
 		if ( Tracker::accepted( $status ) ) {
-			return __( 'KIscore accepts data from this site.', 'kiscore' );
+			return __( 'KIscore accepted the request.', 'kiscore' );
 		}
 
 		switch ( $status ) {
 			case 401:
 				return __( 'KIscore rejected the connection key (HTTP 401). Copy it again from the KIscore dashboard.', 'kiscore' );
+			case 403:
+				return __( 'The current plan does not include AI traffic analytics (HTTP 403).', 'kiscore' );
+			case 413:
+				return __( 'A field in this report exceeds the size limit (HTTP 413).', 'kiscore' );
 			case 422:
-				return __( 'KIscore did not accept the data (HTTP 422). Check that the subscription for this website is active.', 'kiscore' );
+				return __( 'KIscore could not process or save this request (HTTP 422). Check the project and try again.', 'kiscore' );
 			case 429:
-				return __( 'KIscore is limiting requests from this server right now (HTTP 429).', 'kiscore' );
+				return __( 'This site reached the request limit (HTTP 429). Try again in a minute.', 'kiscore' );
+			case 500:
+				return __( 'KIscore encountered an internal error (HTTP 500). Try again later.', 'kiscore' );
 			case 0:
 				/* translators: %s: error message of the HTTP request */
-				return sprintf( __( 'KIscore could not be reached: %s', 'kiscore' ), '' === $error ? __( 'no answer', 'kiscore' ) : $error );
+				return sprintf( __( 'KIscore could not be reached (%s).', 'kiscore' ), '' === $error ? __( 'no answer', 'kiscore' ) : $error );
 			default:
 				/* translators: %d: HTTP status code */
 				return sprintf( __( 'KIscore answered with HTTP %d.', 'kiscore' ), $status );
@@ -310,7 +328,7 @@ final class Admin {
 			esc_html(
 				sprintf(
 					/* translators: %s: IP address */
-					__( 'WordPress receives requests from %s, a private address. Your site probably runs behind a proxy or CDN. Name the header with the visitor IP in wp-config.php, e.g. define( \'KISCORE_CLIENT_IP_HEADER\', \'X-Real-IP\' );', 'kiscore' ),
+					__( 'WordPress sees a private IP (%s). If you use a proxy, set KISCORE_CLIENT_IP_HEADER in wp-config.php to a header the proxy overwrites with one visitor IP.', 'kiscore' ),
 					$remote
 				)
 			),
@@ -318,7 +336,7 @@ final class Admin {
 				? esc_html(
 					sprintf(
 						/* translators: %s: list of header names */
-						__( 'Your current request carries: %s.', 'kiscore' ),
+						__( 'Headers on this request include %s.', 'kiscore' ),
 						implode( ', ', $available )
 					)
 				)

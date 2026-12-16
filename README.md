@@ -1,23 +1,77 @@
 # KIscore for WordPress
 
-WordPress plugin that reports page views to [KIscore](https://kiscore.ai), so
-AI crawler hits and visits referred by ChatGPT, Perplexity & co. show up in
-Traffic Overview. Server-side, without script or cookie. The user-facing
-description is in [readme.txt](readme.txt).
+See which AI crawlers read your pages and which AI assistants send you visitors.
+The plugin reports requests from your WordPress server without adding scripts or cookies.
 
-## For site owners
+**WordPress 6.0+ · PHP 7.4+ · KIscore account**
 
-1. Download `kiscore.zip` and upload it under **Plugins → Add New → Upload Plugin**, then activate it.
-2. Copy the connection key from **Settings → Traffic tracking → WordPress** in the KIscore dashboard.
-3. Paste it under **Settings → KIscore**, save, click **Check connection**.
+[Set up tracking](#setup) · [Einrichtung auf Deutsch](#schnellstart) · [Troubleshooting](#troubleshooting)
 
-Behind Cloudflare the visitor IP comes from `CF-Connecting-IP` automatically.
-Behind another proxy or CDN, define the header that carries the visitor IP as
-`KISCORE_CLIENT_IP_HEADER` in `wp-config.php` (the settings page warns when it
-sees a private address). The connection key can be defined the same way as
-`KISCORE_CONNECTION_KEY`, also as environment variable; the 1.0 names
-`KISCORE_SITE_ID` and `KISCORE_TRACKING_SECRET` still work.
-`KISCORE_API_ENDPOINT` points the plugin at another API, e.g. in tests.
+## Setup
+
+### 1. Download the plugin
+
+Select your project in KIscore and open [Settings → Traffic tracking](https://toolkit.kiscore.ai/dashboard/integration).
+Choose **WordPress** and download `kiscore.zip`. Keep the setup guide open.
+
+### 2. Install and activate
+
+In WordPress, open **Plugins → Add Plugin → Upload Plugin**. Choose the ZIP,
+install it and activate **KIscore**.
+
+### 3. Connect WordPress
+
+Copy the connection key from the KIscore setup guide. Paste it under
+**Settings → KIscore** in WordPress, save and click **Check connection**.
+The check verifies that KIscore accepts a request for this site. It sends
+no visitor data and creates no analytics entry.
+
+### 4. Verify tracking
+
+On a staging site connected to a test project, open a page in a browser and
+append the following to its URL. If the URL already has a query, start with `&`.
+
+```text
+?utm_source=chatgpt.com&utm_campaign=kiscore-integration-test
+```
+
+This test counts as a ChatGPT visit in [Analytics → AI referrals](https://toolkit.kiscore.ai/dashboard/ai-referrals).
+The same visitor counts once per day and source. Crawler requests appear
+separately in [Analytics → AI crawlers](https://toolkit.kiscore.ai/dashboard/crawlers).
+
+## Schnellstart
+
+1. Öffne in KIscore das passende Projekt und lade unter [Einstellungen → Traffic-Tracking](https://toolkit.kiscore.ai/dashboard/integration) → **WordPress** die Datei `kiscore.zip` herunter.
+2. Wähle in WordPress **Plugins → Plugin hinzufügen → Plugin hochladen**. Installiere das ZIP und aktiviere das Plugin.
+3. Speichere den Verbindungsschlüssel aus KIscore unter **Einstellungen → KIscore**. Klicke auf **Verbindung prüfen**. Dabei entsteht kein Besuch in Analytics.
+4. Öffne auf einer Testwebsite im Browser eine Seite mit `?utm_source=chatgpt.com&utm_campaign=kiscore-integration-test`.
+   Bei vorhandenen Parametern beginne mit `&`. Der Aufruf zählt unter **Analytics → KI-Verweise** als ChatGPT-Besuch, einmal je Besucher, Tag und Quelle. Crawler findest du unter **Analytics → KI-Crawler**.
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| Connection rejected | Copy the complete key for the correct site and check whether the plan includes AI traffic analytics. |
+| Connection works, visits missing | A page cache or CDN can serve requests before WordPress runs. See the [cache instructions](readme.txt). |
+| Several visitors counted as one | Check the IP header supplied by your reverse proxy. |
+| No delivery status | Some servers send reports without waiting for the response. Use **Check connection** to request a fresh API response. |
+
+### Proxies and private configuration
+
+The plugin reads `CF-Connecting-IP` automatically. Behind Cloudflare, restrict
+origin access to Cloudflare so that visitors cannot supply this header
+directly. For another proxy, name a header that it overwrites with a single
+visitor IP. For example, if your proxy sets `X-Real-IP`, use this in
+`wp-config.php`.
+
+```php
+define( 'KISCORE_CLIENT_IP_HEADER', 'X-Real-IP' );
+```
+
+You can manage `KISCORE_CONNECTION_KEY` in `wp-config.php` or the server
+environment. A key supplied there makes the WordPress field read-only.
+Legacy `KISCORE_SITE_ID` and `KISCORE_TRACKING_SECRET` values still work.
+Use `KISCORE_API_ENDPOINT` to point a development site at a local collector.
 
 ## How it works
 
@@ -29,7 +83,7 @@ sees a private address). The connection key can be defined the same way as
   to the visitor first (`fastcgi_finish_request`); elsewhere delivery does
   not wait for the API response. Redirect responses are not reported.
 - Sent: path plus `utm_*` parameters, user agent, referrer, visitor IP. The
-  secret travels in `X-Kiscore-Tracking-Secret`; redirects are refused.
+  secret travels in `X-Kiscore-Tracking-Secret`. Redirects are refused.
 - The settings page shows the last API answer (stored when it changes, at most
   hourly otherwise, only when the runtime can read it after finishing the page)
   and offers a connection check that sends no visitor data and waits for a real answer.

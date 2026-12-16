@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       KIscore
  * Plugin URI:        https://kiscore.ai
- * Description:       Shows in KIscore which AI crawlers visit your site and which visitors come from ChatGPT, Perplexity and other AI assistants. Server-side, without script or cookie.
+ * Description:       Track AI crawlers and visits from AI assistants in KIscore. Runs on your WordPress server without adding scripts or cookies.
  * Version:           1.1.4
  * Requires at least: 6.0
  * Requires PHP:      7.4
