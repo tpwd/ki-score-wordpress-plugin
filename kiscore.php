@@ -3,7 +3,7 @@
  * Plugin Name:       KIscore
  * Plugin URI:        https://kiscore.ai
  * Description:       Track AI crawlers and visits from AI assistants in KIscore. Runs on your WordPress server without adding scripts or cookies.
- * Version:           1.1.4
+ * Version:           1.1.5
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            TPWD
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'KISCORE_VERSION', '1.1.4' );
+define( 'KISCORE_VERSION', '1.1.5' );
 define( 'KISCORE_FILE', __FILE__ );
 
 require_once __DIR__ . '/includes/class-page-view.php';
